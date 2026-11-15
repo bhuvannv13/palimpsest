@@ -21,4 +21,6 @@
 | Smithsonian Open Access, Europeana, Wellcome, Library of Congress, Internet Archive | Planned | Varies | Needs API key and/or per-item rights check |
 | CDLI, ORACC, Papyri.info, Perseus/Open Greek and Latin, DCS | Planned (text/transliteration) | Varies | Confirm each project's current license and any image restrictions before ingesting |
 
+Researched candidate datasets and their license status are tracked in [DATASETS.md](DATASETS.md).
+
 "Planned" sources must have their terms read and recorded here before a collector is merged.
