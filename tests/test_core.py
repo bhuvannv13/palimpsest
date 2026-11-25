@@ -64,3 +64,16 @@ def test_split_keeps_views_of_one_object_together():
     assert group_key("Cuneiform Akkadian clay tablet 1.jpg", "x") == group_key("Cuneiform Akkadian clay tablet 2.jpg", "y")
     g = group_key("Tablet 7.jpg", "x")
     assert assign(g) == assign(g) and assign(g) in {"train", "val", "test"}
+
+
+def test_labelme_roundtrip(tmp_path):
+    from PIL import Image
+    from palimpsest.data.labelme_io import labelme_to_coco, write_labelme
+    from palimpsest.vision.detector import Detection
+    img = tmp_path / "a.jpg"
+    Image.new("RGB", (100, 80)).save(img)
+    write_labelme(img, [Detection("a clay tablet with writing", 0.9, (10, 20, 60, 70))])
+    coco = labelme_to_coco(tmp_path)
+    assert coco["images"][0]["width"] == 100
+    assert coco["annotations"][0]["bbox"] == [10, 20, 50, 50]
+    assert coco["categories"][0]["name"] == "a clay tablet with writing"

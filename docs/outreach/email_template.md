@@ -1,22 +1,14 @@
-# Outreach email (draft, not sent)
+# Outreach emails (drafts, not sent)
 
-Principles: short, specific ask, no attachments, clear opt-out, one contact path that is not a personal address (GitHub Discussions on the repo). Send Tue–Thu, about 09:00–10:00 recipient local time, when it lands at the top of an inbox. Wait at least 10 working days before one polite follow-up, then stop.
+Deliberately minimal: no project name, no architecture, no link. Only two questions about data terms. Send Tue-Thu about 09:00-10:00 recipient local time (all three recipients are on CET). One follow-up after ~10 working days at most.
 
-**Subject:** Open-source tool for script triage — advice on legally reusable training data?
+## Send order (most aligned first)
+1. **Jun.-Prof. Hubert Mara**, MLU Halle: cuneiform computer vision. *Address not verified; held back.*
+2. **Prof. Enrique Jimenez**, LMU Munich: Electronic Babylonian Library (enrique.jimenez@lmu.de, from LMU staff page).
+3. **Dr. Timo Homburg / Prof. Kai-Christian Bruhn**, i3mainz Mainz: MaiCuBeDa (general address i3mainz@hs-mainz.de).
+4. **Dr. Nora White and the Ogham in 3D team**, DIAS Dublin (contact@dias.ie, asked to forward; Dr White may now be at Maynooth).
+5. **Prof. Isabelle Marthot-Santaniello**, Basel: Hell-Date papyri (i.marthot-santaniello@unibas.ch).
 
-Dear Professor {{surname}},
+No verified European contact yet for Tamil epigraphy; candidates to look up: DASI (Digital Archive of South Indian Inscriptions) and EFEO/CNRS South Asia epigraphists.
 
-I'm building Palimpsest, an open-source (MIT) research aid that detects inscribed objects, suggests the script, and offers a cautious, source-grounded historical explanation for specialists to verify: https://github.com/bhuvannv13/palimpsest
-
-Because your work on {{their dataset or project}} is the kind of resource we'd like to learn from, I have two questions:
-
-1. Which openly licensed (CC0 / CC BY / public-domain) image or annotation sets would you recommend for {{script}}? We only use data whose terms clearly allow reuse, and every item is logged with its license and attribution.
-2. Is the license of {{their dataset}} stated anywhere we may have missed? We'd gladly credit it and follow any conditions you set.
-
-We would also welcome any corrections to our history notes (`knowledge/`) and guidance on responsible use. Nothing is scraped, find-spot data is stripped, and items are removed on request.
-
-You can reply here or open a discussion on the repository. If this isn't relevant, please disregard it and I will not follow up.
-
-With thanks,
-{{sender name}}
-Palimpsest project — https://github.com/bhuvannv13/palimpsest
+Each email: a specific compliment about the recipient's work, two easy licence questions, and an offer to share a small licence audit in return. No project name or link. Sent from the user's own Gmail, signed "Bhuvan". Tue-Thu about 09:00 CET; one follow-up after ~10 working days at most. The live drafts are in Gmail and are sent by a scheduled task on 2026-11-17.

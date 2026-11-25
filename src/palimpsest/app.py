@@ -4,11 +4,11 @@ from PIL import ImageDraw
 from .config import SCRIPTS
 
 
-def launch():
+def launch(probe=None):
     import gradio as gr
 
     from .cli import build_pipeline
-    pipe = build_pipeline()
+    pipe = build_pipeline(probe=probe)
 
     def run(image):
         res = pipe(image)
@@ -26,4 +26,4 @@ def launch():
         [gr.Image(label="Detections"), gr.Label(label="Script candidates"),
          gr.Textbox(label="Machine transcription (unverified)"), gr.Markdown(label="Explanation")],
         title="Palimpsest", description="Research aid only — outputs are model estimates. Verify with an expert.",
-        allow_flagging="never").launch()
+        allow_flagging="never").launch(server_name="0.0.0.0", server_port=int(__import__("os").getenv("PORT", "7860")))

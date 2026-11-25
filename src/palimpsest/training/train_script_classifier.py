@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from ..data.split import assign, group_key
+from ..data.split import assign, groups_from_manifest
 
 
 def main(argv=None):
@@ -20,11 +20,16 @@ def main(argv=None):
     ap.add_argument("data_dir", type=Path)
     ap.add_argument("--out", type=Path, default=Path("runs/script_vit"))
     ap.add_argument("--base", default="google/vit-base-patch16-224")
+    ap.add_argument("--manifest", type=Path, default=Path("data/raw/manifest.jsonl"))
+    ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--epochs", type=int, default=5)
+    ap.add_argument("--min-images", type=int, default=10, help="skip scripts with fewer images")
     args = ap.parse_args(argv)
 
-    labels = sorted(d.name for d in args.data_dir.iterdir() if d.is_dir())
+    labels = sorted(d.name for d in args.data_dir.iterdir()
+                    if d.is_dir() and len(list(d.glob("*.jp*g"))) >= args.min_images)
     files = [(p, labels.index(d)) for d in labels for p in sorted((args.data_dir / d).glob("*.jp*g"))]
+    groups = groups_from_manifest(args.manifest)
     proc = AutoImageProcessor.from_pretrained(args.base)
 
     class DS(torch.utils.data.Dataset):
@@ -41,7 +46,7 @@ def main(argv=None):
 
     split = {s: [] for s in ("train", "val", "test")}
     for p, y in files:
-        split[assign(group_key(p.stem, p.stem))].append((p, y))
+        split[assign(groups.get(p.stem, p.stem))].append((p, y))
     print({k: len(v) for k, v in split.items()})
 
     model = AutoModelForImageClassification.from_pretrained(
@@ -49,7 +54,7 @@ def main(argv=None):
         label2id={l: i for i, l in enumerate(labels)}, ignore_mismatched_sizes=True)
     trainer = Trainer(
         model=model, train_dataset=DS(split["train"]), eval_dataset=DS(split["val"]),
-        args=TrainingArguments(str(args.out), num_train_epochs=args.epochs, per_device_train_batch_size=16,
+        args=TrainingArguments(str(args.out), num_train_epochs=args.epochs, per_device_train_batch_size=args.batch_size, per_device_eval_batch_size=args.batch_size,
                                eval_strategy="epoch", remove_unused_columns=False, report_to="none"),
         compute_metrics=lambda ep: {"accuracy": float((np.argmax(ep.predictions, -1) == ep.label_ids).mean())})
     trainer.train()

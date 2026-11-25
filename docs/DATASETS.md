@@ -19,3 +19,11 @@
 ## Takeaways
 - Few image sets are cleanly CC0/CC BY. Annotations are often open while photos stay with museums, so expect to **combine open annotations with images fetched from the holding institution under its own terms**.
 - Sign-level cuneiform data is the best-covered area; hieroglyphs, Linear B, Brahmi, runic and ogham image data is thin. That is where specialist partnerships help most.
+
+## Outcomes of outreach
+- **LMU (Prof. Jimenez), replied 2026-11-17:** eBL transliterations are CC BY-NC-SA 4.0; pointed us to the JOHD sign-image set (CC BY-NC 4.0). Both recorded above as research-only. We replied with a short licence audit and asked for any CC0 / CC BY collections.
+- **Mainz (i3mainz), DIAS Dublin, Basel:** no reply as of 2026-11-25. One polite follow-up is allowed after about 10 working days (around 2026-12-01), then stop.
+
+## Two-track policy
+1. **Open track (published models and data):** only CC0, public domain and CC BY items. This is what `palimpsest.data.collect` enforces.
+2. **Research-only track (local experiments, nothing redistributed):** NC and SA data may be used under their own terms for non-commercial research, but trained weights are not published under MIT. Do not mix the tracks in one checkpoint.

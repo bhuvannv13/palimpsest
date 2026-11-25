@@ -16,6 +16,7 @@ class Record:
     attribution: str = ""
     culture: str = ""
     query: str = ""
+    script: str = ""  # weak label: script key from config.SCRIPTS implied by the search query
     sha256: str = ""
     local_path: str = ""
     retrieved_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))

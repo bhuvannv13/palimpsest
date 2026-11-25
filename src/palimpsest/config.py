@@ -26,6 +26,9 @@ SCRIPTS: dict[str, Script] = {s.key: s for s in [
     Script("sanskrit_devanagari", "Sanskrit (Devanagari)", "Sanskrit manuscript in Devanagari script", "san"),
     Script("hebrew", "Hebrew", "ancient Hebrew or Dead Sea Scroll manuscript", "heb"),
     Script("runic", "Runic", "runic inscription carved on a runestone", None),
+    Script("tamil_brahmi", "Tamil-Brahmi", "Tamil-Brahmi inscription on a cave wall or pottery sherd", None),
+    Script("tamil", "Tamil (Vatteluttu and later)", "Tamil inscription on a temple wall or Tamil palm-leaf manuscript", "tam"),
+    Script("irish_insular", "Irish (Insular script)", "early Irish manuscript in Insular script, such as the Book of Kells", None),
     Script("ogham", "Ogham", "ogham inscription of notches along the edge of a standing stone", None),
     Script("oracle_bone", "Oracle-bone script", "Chinese oracle bone script on a bone or turtle shell", None),
 ]}
@@ -51,5 +54,6 @@ KNOWLEDGE_FILE = {
     "cuneiform": "cuneiform", "egyptian_hieroglyphs": "egyptian_hieroglyphs", "linear_b": "linear_b",
     "greek": "greek_latin", "latin": "greek_latin", "brahmi": "brahmi", "sanskrit_devanagari": "brahmi",
     "hebrew": "runic_ogham_oracle_hebrew", "runic": "runic_ogham_oracle_hebrew",
-    "ogham": "runic_ogham_oracle_hebrew", "oracle_bone": "runic_ogham_oracle_hebrew",
+    "ogham": "runic_ogham_oracle_hebrew",
+    "tamil_brahmi": "tamil", "tamil": "tamil", "irish_insular": "irish", "oracle_bone": "runic_ogham_oracle_hebrew",
 }

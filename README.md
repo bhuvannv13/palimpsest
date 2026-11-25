@@ -8,6 +8,8 @@ photo ─► detector ─► script ID ─► OCR / sign reader ─► LLM + his
           DETR)        ViT)         TrOCR)                knowledge/*.md)
 ```
 
+Scripts covered: cuneiform, Egyptian hieroglyphs, Linear B, Greek, Latin, Brahmi, Tamil-Brahmi, Tamil, Devanagari/Sanskrit, Hebrew, runic, ogham, Irish (Insular), oracle-bone.
+
 ## Honest scope
 - Works out of the box (zero-shot): object detection, script identification, history explanations.
 - Works for print-like Greek, Latin, Hebrew, Devanagari via Tesseract; weak on ancient hands until you fine-tune.
@@ -19,7 +21,7 @@ photo ─► detector ─► script ID ─► OCR / sign reader ─► LLM + his
 pip install -e ".[all]"
 # Tesseract binary + language packs (grc, lat, heb, san) for OCR
 export ANTHROPIC_API_KEY=...        # optional; without it you get the reference notes only
-palimpsest analyze photo.jpg
+palimpsest analyze photo.jpg --probe models/script_probe.joblib   # trained script head (see docs/MODEL_CARD_probe.md)
 palimpsest app                      # Gradio UI
 ```
 
@@ -46,6 +48,7 @@ pip install -e ".[dev]" && pytest
 Code is MIT. Dataset licenses follow each item's manifest row.
 
 ## More
+- [Deploy](docs/DEPLOY.md) · [Probe model card](docs/MODEL_CARD_probe.md) · [Candidate datasets](docs/DATASETS.md)
 - [Contributing](CONTRIBUTING.md) · [Data policy](docs/DATA_POLICY.md) · [Training](docs/TRAINING.md) · [Model card template](docs/MODEL_CARD.md)
 - Train a script classifier: `python -m palimpsest.training.train_script_classifier data/labeled`
 - Docker: `docker build -t palimpsest . && docker run -p 7860:7860 -e ANTHROPIC_API_KEY palimpsest`

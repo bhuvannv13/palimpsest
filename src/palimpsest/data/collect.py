@@ -95,6 +95,7 @@ def main(argv=None):
     ap.add_argument("--query", required=True)
     ap.add_argument("--limit", type=int, default=50)
     ap.add_argument("--out", type=Path, default=Path("data/raw"))
+    ap.add_argument("--script", default="", help="script key to record as a weak label")
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--allow", nargs="*", default=sorted(DEFAULT_ALLOWED),
                     help="license keys to accept (add cc-by-sa only if you accept share-alike)")
@@ -105,6 +106,7 @@ def main(argv=None):
     for rec in SOURCES[args.source](args.query, args.limit, allowed):
         if rec.license not in allowed:
             continue
+        rec.script = args.script
         if args.download and not (rec := download(rec, args.out)):
             continue
         recs.append(rec)
