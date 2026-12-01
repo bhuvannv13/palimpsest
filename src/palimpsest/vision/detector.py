@@ -34,8 +34,8 @@ class ZeroShotDetector:
         with self.torch.no_grad():
             out = self.model(**inputs)
         side = max(image.size)  # OWLv2 pads to a square
-        res = self.processor.post_process_object_detection(
-            out, threshold=self.threshold, target_sizes=self.torch.tensor([[side, side]]))[0]
+        post = getattr(self.processor, "post_process_grounded_object_detection", None)             or self.processor.post_process_object_detection  # older transformers
+        res = post(out, threshold=self.threshold, target_sizes=self.torch.tensor([[side, side]]))[0]
         w, h = image.size
         dets = []
         for score, label, box in zip(res["scores"], res["labels"], res["boxes"]):

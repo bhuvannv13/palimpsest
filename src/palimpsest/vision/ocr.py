@@ -47,4 +47,7 @@ class TrOCRReader:
 def transcribe(image: Image.Image, script_key: str, trocr: TrOCRReader | None = None) -> Transcription | None:
     if trocr:
         return trocr(image)
-    return tesseract(image, script_key)
+    try:
+        return tesseract(image, script_key)
+    except Exception as e:  # Tesseract binary or language pack missing: report it, don't crash the analysis
+        return Transcription("", 0.0, f"tesseract unavailable ({type(e).__name__})")

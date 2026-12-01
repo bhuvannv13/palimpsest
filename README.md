@@ -32,7 +32,7 @@ python -m palimpsest.data.collect --source met --query cuneiform --limit 100 --d
 Only CC0 / public domain / CC BY items pass the allow-list; each gets a provenance row and generated `ATTRIBUTION.md`. Images are not committed — the manifest is. Details and source status: [docs/DATA_POLICY.md](docs/DATA_POLICY.md).
 
 ## Responsible use
-- Uploads are processed in memory; EXIF/GPS is stripped. Never publish find-spot coordinates.
+- EXIF/GPS is stripped before analysis; the web app's temporary upload copies are purged after a few minutes. Never publish find-spot coordinates.
 - Don't use this to locate unprotected sites or trade in antiquities.
 - Flag items from living communities or sacred contexts for human review.
 

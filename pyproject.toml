@@ -20,7 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["torch>=2.1", "transformers>=4.40", "accelerate>=1.1", "pytesseract>=0.3.10"]
 llm = ["anthropic>=0.40"]
-app = ["gradio>=4.30"]
+app = ["gradio>=5.0"]
 dev = ["pytest>=8.0"]
 all = ["palimpsest[ml,llm,app,dev]"]
 

@@ -22,5 +22,5 @@ docker run -p 7860:7860 -e ANTHROPIC_API_KEY palimpsest
 
 ## Before going public
 - Keep the "research aid, verify with an expert" banner.
-- Uploads are processed in memory with EXIF stripped; do not add logging of images.
+- EXIF is stripped before analysis and temporary upload copies are purged; do not add logging of images.
 - Ship only models trained on the open track (see `docs/DATASETS.md`).
