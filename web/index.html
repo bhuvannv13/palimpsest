@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palimpsest script identifier</title>
+<style>
+  :root { --bg:#faf7f0; --fg:#211d17; --muted:#6b6255; --card:#fff; --line:#ddd4c3; --accent:#8a4b1f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171410; --fg:#eee7da; --muted:#a89e8e; --card:#201c16; --line:#38322a; --accent:#e09a62; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-family:Georgia, serif; margin:0 0 4px; }
+  h2 { font-size:1.05rem; margin:20px 0 6px; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-top:16px; }
+  #preview { max-width:100%; max-height:360px; display:block; margin-top:12px; border-radius:6px; }
+  .row { display:grid; grid-template-columns:minmax(0,1fr) 3.5em; gap:4px 12px; margin:8px 0; }
+  .bar { grid-column:1 / -1; height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  a { color:var(--accent); }
+  input[type=file] { max-width:100%; }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Palimpsest</h1>
+  <p>Suggests which ancient script a photo shows, with short history notes.</p>
+  <p class="muted">Research demo, not an authority. It only knows 13 scripts and will pick one of them even for an
+    unrelated photo. It does not read or translate text. Your photo stays on your device; the model files
+    (roughly 90&nbsp;MB on first use) are downloaded from Hugging Face and jsDelivr.</p>
+
+  <div class="card">
+    <label for="file"><strong>Choose a photo</strong></label><br>
+    <input id="file" type="file" accept="image/*">
+    <img id="preview" alt="Selected photo" hidden>
+    <p id="status" role="status" class="muted"></p>
+  </div>
+
+  <div id="result" class="card" hidden>
+    <h2>Script candidates</h2>
+    <p id="warning" class="muted" hidden>Low confidence: this may not be one of the supported scripts.</p>
+    <div id="scores"></div>
+    <div id="notes"></div>
+  </div>
+
+  <p class="muted">On a small test set of 28 museum-style photos this demo ranked the right script first 23 times,
+    so treat every answer as a lead to verify. Photos from the field will likely do worse. Training images are CC0,
+    public domain or CC BY
+    (<a href="https://github.com/bhuvannv13/palimpsest/blob/main/data/raw/ATTRIBUTION.md">attribution</a>).
+    Code, data sources and limits:
+    <a href="https://github.com/bhuvannv13/palimpsest">github.com/bhuvannv13/palimpsest</a></p>
+</main>
+
+<script type="module">
+import { AutoProcessor, CLIPVisionModelWithProjection, RawImage, env }
+  from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+
+env.allowLocalModels = false;
+const MODEL = "Xenova/clip-vit-base-patch32";
+const $ = id => document.getElementById(id);
+let loading;
+
+function load() {
+  loading ??= Promise.all([
+    AutoProcessor.from_pretrained(MODEL),
+    CLIPVisionModelWithProjection.from_pretrained(MODEL, { dtype: "uint8" }),
+    fetch("probe.json").then(r => { if (!r.ok) throw new Error("probe.json missing"); return r.json(); }),
+  ]).catch(e => { loading = undefined; throw e; });
+  return loading;
+}
+
+// Same maths as the Python probe: L2-normalised embedding, linear layer, softmax.
+export async function classify(blob) {
+  const [processor, model, probe] = await load();
+  const image = await RawImage.fromBlob(blob);
+  const { image_embeds } = await model(await processor(image.rgb()));
+  const x = Array.from(image_embeds.data);
+  const norm = Math.hypot(...x);
+  const logits = probe.coef.map((w, i) => w.reduce((s, v, j) => s + v * x[j] / norm, probe.intercept[i]));
+  const max = Math.max(...logits);
+  const exp = logits.map(v => Math.exp(v - max));
+  const sum = exp.reduce((a, b) => a + b, 0);
+  const ranked = probe.classes.map((key, i) => ({ key, p: exp[i] / sum })).sort((a, b) => b.p - a.p);
+  return { ranked, probe };
+}
+window.classify = classify;
+
+function el(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+async function showNotes(name) {
+  const res = await fetch(`knowledge/${name}.md`);
+  const box = $("notes");
+  box.replaceChildren();
+  if (!res.ok) return;
+  for (const block of (await res.text()).split(/\n\s*\n/)) {
+    for (const line of block.split("\n")) {
+      const text = line.replace(/^#+\s*/, "").replace(/\*/g, "");
+      box.append(el(line.startsWith("#") ? "h2" : "p", text));
+    }
+  }
+}
+
+let current = 0;
+$("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const job = ++current;
+  URL.revokeObjectURL($("preview").src);
+  $("preview").src = URL.createObjectURL(file);
+  $("preview").hidden = false;
+  $("result").hidden = true;
+  $("status").textContent = "Analysing… the first run downloads the model and can take a minute.";
+  try {
+    const { ranked, probe } = await classify(file);
+    if (job !== current) return;
+    $("scores").replaceChildren(...ranked.slice(0, 3).map(({ key, p }) => {
+      const row = el("div"); row.className = "row";
+      const bar = el("div"); bar.className = "bar";
+      const fill = el("i"); fill.style.width = `${(p * 100).toFixed(1)}%`;
+      bar.append(fill);
+      row.append(el("span", probe.names[key]), el("span", `${Math.round(p * 100)}%`), bar);
+      return row;
+    }));
+    $("warning").hidden = ranked[0].p >= 0.5;
+    await showNotes(probe.notes[ranked[0].key]);
+    $("result").hidden = false;
+    $("status").textContent = "Done.";
+  } catch (error) {
+    console.error(error);
+    if (job === current) $("status").textContent = `Could not analyse this image: ${error.message}`;
+  }
+});
+</script>
+</body>
+</html>

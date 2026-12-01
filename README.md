@@ -10,6 +10,8 @@ photo ─► detector ─► script ID ─► OCR / sign reader ─► LLM + his
 
 Scripts covered: cuneiform, Egyptian hieroglyphs, Linear B, Greek, Latin, Brahmi, Tamil-Brahmi, Tamil, Devanagari/Sanskrit, Hebrew, runic, ogham, Irish (Insular), oracle-bone.
 
+**[Try the browser demo](https://bhuvannv13.github.io/palimpsest/)** (script identification and history notes only; photos stay on your device).
+
 ## Honest scope
 - Works out of the box (zero-shot): object detection, script identification, history explanations.
 - Works for print-like Greek, Latin, Hebrew, Devanagari via Tesseract; weak on ancient hands until you fine-tune.

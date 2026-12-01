@@ -9,3 +9,4 @@ runs/
 .pytest_cache/
 data/labeled/
 runs/
+web/knowledge/

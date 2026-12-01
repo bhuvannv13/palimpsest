@@ -10,3 +10,12 @@
   - The images are museum and Wikimedia photographs, mostly clean and well lit. Performance on field photos, worn stone, or palm leaf is unmeasured and probably lower.
   - Scripts with few images (Linear B 15, runic 15, ogham 14) have the least reliable estimates.
 - **Intended use**: triage aid for specialists. Not for authentication, valuation or locating sites.
+
+## Browser demo variant (`web/probe.json`)
+Same split and data, but the head is trained on embeddings from the compressed ONNX model the browser runs (`Xenova/clip-vit-base-patch32`, `vision_model_uint8.onnx`). Measured in the browser on the same 28 test images: top-1 23/28 (82%), top-3 28/28. Re-using the Python head on the compressed model scored lower (75-79%). The model variant was chosen after looking at test results, so these figures are slightly optimistic.
+
+Rebuild:
+```bash
+python -m palimpsest.training.train_probe data/labeled --onnx path/to/vision_model_uint8.onnx --out runs/script_probe_web.joblib
+python -m palimpsest.training.export_web runs/script_probe_web.joblib web/probe.json
+```

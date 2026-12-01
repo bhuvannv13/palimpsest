@@ -15,23 +15,36 @@ from ..eval import top_k_accuracy
 from ..vision.script_id import ScriptClassifier
 
 
+def onnx_embedder(path: str):
+    import onnxruntime
+    from transformers import CLIPImageProcessor
+    proc = CLIPImageProcessor.from_pretrained("openai/clip-vit-base-patch32")
+    sess = onnxruntime.InferenceSession(path, providers=["CPUExecutionProvider"])
+
+    def embed(images):
+        f = sess.run(["image_embeds"], {"pixel_values": proc(images=images, return_tensors="np")["pixel_values"]})[0]
+        return f / np.linalg.norm(f, axis=-1, keepdims=True)
+    return embed
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("data_dir", type=Path)
     ap.add_argument("--out", type=Path, default=Path("runs/script_probe.joblib"))
     ap.add_argument("--manifest", type=Path, default=Path("data/raw/manifest.jsonl"))
     ap.add_argument("--min-images", type=int, default=10)
+    ap.add_argument("--onnx", help="embed with this ONNX CLIP vision model (match the browser demo's weights)")
     a = ap.parse_args(argv)
 
     groups = groups_from_manifest(a.manifest)
-    clf = ScriptClassifier()
+    embed = onnx_embedder(a.onnx) if a.onnx else ScriptClassifier().embed
     X, y, split = [], [], []
     for d in sorted(a.data_dir.iterdir()):
         files = sorted(d.glob("*.jp*g"))
         if not d.is_dir() or len(files) < a.min_images:
             continue
         for p in files:
-            X.append(clf.embed([Image.open(p).convert("RGB")])[0]); y.append(d.name)
+            X.append(embed([Image.open(p).convert("RGB")])[0]); y.append(d.name)
             split.append(assign(groups.get(p.stem, p.stem)))
     X, y, split = np.array(X), np.array(y), np.array(split)
     classes = sorted(set(y))
