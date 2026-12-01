@@ -25,6 +25,13 @@ palimpsest analyze photo.jpg --probe models/script_probe.joblib   # trained scri
 palimpsest app                      # Gradio UI
 ```
 
+## Run it as a website
+```bash
+pip install -e ".[ml,llm,app]"
+python app.py            # then open http://localhost:7860
+```
+`python app.py` loads the trained script head in `models/` (`palimpsest app` uses zero-shot only). The first start downloads the OWLv2 and CLIP weights, so it takes a while. Without `ANTHROPIC_API_KEY` the explanation box shows the reference history notes. The server listens only on your computer; for hosting see [docs/DEPLOY.md](docs/DEPLOY.md). GitHub itself cannot run this app (GitHub Pages serves static files only).
+
 ## Legal-safe data
 ```bash
 python -m palimpsest.data.collect --source met --query cuneiform --limit 100 --download
